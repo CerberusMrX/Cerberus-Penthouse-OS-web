@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>NeuroEditor</title>
+    <style>
+        :root {
+            --accent: #00ffcc;
+            --bg: #0a0a0a;
+            --text: #e0e0e0;
+        }
+
+        body {
+            background: rgba(10, 10, 10, 0.8);
+            backdrop-filter: blur(20px);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .toolbar {
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .tool-btn {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: var(--text);
+            padding: 5px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+        }
+
+        .tool-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: rgba(0, 255, 204, 0.1);
+        }
+
+        textarea {
+            flex-grow: 1;
+            background: transparent;
+            border: none;
+            color: var(--text);
+            padding: 30px;
+            font-size: 1rem;
+            line-height: 1.6;
+            outline: none;
+            resize: none;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .status-bar {
+            padding: 5px 20px;
+            background: rgba(0, 0, 0, 0.4);
+            font-size: 0.7rem;
+            display: flex;
+            justify-content: space-between;
+            opacity: 0.6;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="toolbar">
+        <button class="tool-btn" onclick="saveFile()">💾 SAVE</button>
+        <button class="tool-btn" onclick="aiRewrite()">🧠 AI REWRITE</button>
+        <div style="margin-left:auto; font-size:0.7rem; color:var(--accent);">NEURO-SYNC READY</div>
+    </div>
+    <textarea id="editor" placeholder="Start writing something revolutionary..."></textarea>
+    <div class="status-bar">
+        <div id="word-count">Words: 0</div>
+        <div>UTF-8 | Markdown Enabled</div>
+    </div>
+
+    <script>
+        const editor = document.getElementById('editor');
+        const wordCount = document.getElementById('word-count');
+
+        editor.addEventListener('input', () => {
+            const words = editor.value.trim().split(/\s+/).filter(w => w.length > 0).length;
+            wordCount.innerText = `Words: ${words}`;
+        });
+
+        async function saveFile() {
+            const content = editor.value;
+            // Simulated save to Cerberus-FS
+            window.parent.postMessage({ type: 'AI_COMMAND', command: `save text to desktop: ${content.substring(0, 20)}...` }, '*');
+            alert("File synchronized with Cerberus-FS.");
+        }
+
+        function aiRewrite() {
+            const text = editor.value;
+            if (!text) return;
+            window.parent.postMessage({ type: 'AI_COMMAND', command: `rewrite this professionally: ${text}` }, '*');
+        }
+
+        // Listen for AI responses
+        window.addEventListener('message', (e) => {
+            if (e.data.type === 'AI_RESPONSE') {
+                editor.value = e.data.payload;
+            }
+        });
+    </script>
+</body>
+
+</html>

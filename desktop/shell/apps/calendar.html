@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Cerberus Calendar</title>
+    <style>
+        :root {
+            --accent: #00ffcc;
+            --text: #e0e0e0;
+        }
+
+        body {
+            background: transparent;
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 15px;
+            overflow: hidden;
+        }
+
+        .calendar-card {
+            background: rgba(25, 25, 25, 0.7);
+            backdrop-filter: blur(15px);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 20px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .month-year {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--accent);
+            text-shadow: 0 0 10px rgba(0, 255, 204, 0.4);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+            text-align: center;
+        }
+
+        .day-name {
+            font-size: 0.7rem;
+            opacity: 0.5;
+            font-weight: 800;
+        }
+
+        .day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .day:hover {
+            background: rgba(0, 255, 204, 0.1);
+            border-color: var(--accent);
+        }
+
+        .day.today {
+            background: var(--accent);
+            color: black;
+            font-weight: bold;
+            box-shadow: 0 0 15px var(--accent);
+        }
+
+        .day.other {
+            opacity: 0.2;
+        }
+
+        .events {
+            margin-top: 20px;
+            font-size: 0.8rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding-top: 15px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="calendar-card">
+        <div class="header">
+            <div class="month-year" id="month-year">March 2026</div>
+            <div style="font-size: 0.8rem; opacity: 0.5;">CERBERUS TIME SYNC</div>
+        </div>
+        <div class="grid" id="calendar-grid">
+            <div class="day-name">SUN</div>
+            <div class="day-name">MON</div>
+            <div class="day-name">TUE</div>
+            <div class="day-name">WED</div>
+            <div class="day-name">THU</div>
+            <div class="day-name">FRI</div>
+            <div class="day-name">SAT</div>
+            <!-- Days will be injected here -->
+        </div>
+        <div class="events">
+            <h5 style="margin: 0 0 10px 0;">INTELLIGENCE INSIGHTS</h5>
+            <div style="color: #aaa; font-style: italic;">
+                "No critical anomalies detected for today. System stability target: 99.99%."
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function renderCalendar() {
+            const grid = document.getElementById('calendar-grid');
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = now.getMonth();
+            const today = now.getDate();
+
+            document.getElementById('month-year').innerText = now.toLocaleString('default', { month: 'long' }) + ' ' + year;
+
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+            // Clear previous days (keep day names)
+            const dayNames = grid.querySelectorAll('.day-name');
+            grid.innerHTML = '';
+            dayNames.forEach(d => grid.appendChild(d));
+
+            // Empty slots for start of month
+            for (let i = 0; i < firstDay; i++) {
+                const empty = document.createElement('div');
+                empty.className = 'day other';
+                grid.appendChild(empty);
+            }
+
+            // Actual days
+            for (let i = 1; i <= daysInMonth; i++) {
+                const day = document.createElement('div');
+                day.className = 'day' + (i === today ? ' today' : '');
+                day.innerText = i;
+                grid.appendChild(day);
+            }
+        }
+        renderCalendar();
+    </script>
+</body>
+
+</html>
