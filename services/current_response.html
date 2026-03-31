@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cerberus Penthouse Platinum DE</title>
+    <style>
+        :root {
+            --bg-color: #030303;
+            --accent-color: #00ffcc;
+            --dim-accent: rgba(0, 255, 204, 0.2);
+            --text-color: #e0e0e0;
+            --glass-bg: rgba(15, 15, 15, 0.85);
+            --taskbar-height: 48px;
+            --wallpaper: url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&q=80&w=1920');
+        }
+
+        body {
+            background: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            background-image: var(--wallpaper);
+            background-size: cover;
+            background-position: center;
+            transition: background-image 0.5s ease-in-out;
+        }
+
+        #desktop {
+            flex-grow: 1;
+            position: relative;
+            width: 100%;
+            height: calc(100% - var(--taskbar-height));
+            background: rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(8px);
+            transition: backdrop-filter 0.5s ease;
+        }
+
+        #desktop.blur {
+            backdrop-filter: blur(25px);
+        }
+
+        /* --- Widgets --- */
+        #desktop-widgets {
+            position: absolute;
+            top: 100px;
+            right: 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            pointer-events: none;
+        }
+
+        .widget {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            min-width: 180px;
+            animation: fadeIn 1s ease-out;
+            pointer-events: auto;
+            transition: all 0.3s;
+        }
+
+        .widget:hover {
+            background: var(--dim-accent);
+            border-color: var(--accent-color);
+            transform: scale(1.05);
+        }
+
+        .widget-icon {
+            font-size: 1.5rem;
+        }
+
+        .widget-val {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--accent-color);
+        }
+
+        .widget-label {
+            font-size: 0.6rem;
+            letter-spacing: 1px;
+            opacity: 0.5;
+            font-weight: bold;
+        }
+
+        .notif-item {
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 6px;
+            border-left: 2px solid var(--accent-color);
+        }
+
+        /* --- Window Manager --- */
+        .window {
+            position: absolute;
+            background: var(--glass-bg);
+            border: 1px solid var(--dim-accent);
+            border-radius: 12px;
+            box-shadow: 0 15px 45px rgba(0, 0, 0, 0.6), 0 0 20px rgba(0, 255, 204, 0.05);
+            display: flex;
+            flex-direction: column;
+            min-width: 300px;
+            min-height: 200px;
+            backdrop-filter: blur(20px);
+            overflow: hidden;
+            z-index: 10;
+            transition: border-color 0.3s, box-shadow 0.3s, top 0.3s, left 0.3s, width 0.3s, height 0.3s;
+        }
+
+        .window.active {
+            border-color: var(--accent-color);
+            box-shadow: 0 15px 45px rgba(0, 0, 0, 0.7), 0 0 30px rgba(0, 255, 204, 0.15);
+            z-index: 100;
+        }
+
+        .snap-ghost {
+            position: absolute;
+            background: rgba(0, 255, 204, 0.05);
+            border: 2px dashed var(--accent-color);
+            border-radius: 12px;
+            pointer-events: none;
+            z-index: 50;
+            display: none;
+            transition: all 0.3s cubic-bezier(0.19, 1, 0.22, 1);
+        }
+
+        .window-header {
+            background: rgba(0, 255, 204, 0.08);
+            padding: 12px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: move;
+            user-select: none;
+            border-bottom: 1px solid rgba(0, 255, 204, 0.15);
+        }
+
+        .window-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            color: var(--accent-color);
+        }
+
+        .window-controls {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn-ctrl {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .btn-ctrl:hover {
+            transform: scale(1.2);
+        }
+
+        .btn-min {
+            background: #ffbd2e;
+        }
+
+        .btn-max {
+            background: #27c93f;
+        }
+
+        .btn-close {
+            background: #ff5f56;
+        }
+
+        .window-content {
+            flex-grow: 1;
+            padding: 20px;
+            overflow: auto;
+            position: relative;
+        }
+
+        /* --- Start Menu --- */
+        #start-menu {
+            position: absolute;
+            bottom: var(--taskbar-height);
+            left: 10px;
+            width: 380px;
+            height: 500px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(25px);
+            border: 1px solid var(--dim-accent);
+            border-radius: 12px 12px 0 0;
+            display: none;
+            flex-direction: column;
+            z-index: 2000;
+            box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        #start-menu.open {
+            display: flex;
+        }
+
+        .menu-header {
+            padding: 25px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-pfp {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 2px solid var(--accent-color);
+            background: #111;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .user-name {
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .menu-apps {
+            flex-grow: 1;
+            padding: 15px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .menu-app-item {
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .menu-app-item:hover {
+            background: var(--dim-accent);
+        }
+
+        .menu-footer {
+            padding: 15px 25px;
+            background: rgba(0, 0, 0, 0.4);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .power-controls {
+            display: flex;
+            gap: 15px;
+        }
+
+        .power-btn {
+            font-size: 1.2rem;
+            cursor: pointer;
+            opacity: 0.7;
+            transition: opacity 0.2s;
+        }
+
+        .power-btn:hover {
+            opacity: 1;
+            color: var(--accent-color);
+        }
+
+        /* --- Taskbar (Dock Style) --- */
+        #taskbar {
+            position: absolute;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            height: var(--taskbar-height);
+            background: rgba(15, 15, 15, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            padding: 0 12px;
+            z-index: 3000;
+            backdrop-filter: blur(20px);
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        #taskbar:hover {
+            background: rgba(20, 20, 20, 0.85);
+            border-color: var(--accent-color);
+        }
+
+        #start-trigger {
+            background: var(--dim-accent);
+            color: var(--accent-color);
+            border: 1px solid var(--accent-color);
+            padding: 6px 18px;
+            border-radius: 6px;
+            font-weight: 800;
+            cursor: pointer;
+            margin-right: 15px;
+            transition: all 0.3s;
+            text-shadow: 0 0 5px var(--accent-color);
+        }
+
+        #start-trigger:hover {
+            box-shadow: 0 0 15px var(--accent-color);
+            color: #000;
+            background: var(--accent-color);
+        }
+
+        #cc-trigger {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-color);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            margin-right: 15px;
+            font-size: 18px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        #cc-trigger:hover {
+            background: var(--dim-accent);
+            border-color: var(--accent-color);
+            color: var(--accent-color);
+            box-shadow: 0 0 15px var(--dim-accent);
+            transform: translateY(-2px);
+        }
+
+        .voice-btn {
+            background: rgba(0, 255, 204, 0.1);
+            color: var(--accent-color);
+            border: 1px solid var(--dim-accent);
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            margin-right: 20px;
+            font-size: 20px;
+            transition: all 0.3s;
+        }
+
+        .voice-btn.listening {
+            background: var(--accent-color);
+            color: #000;
+            box-shadow: 0 0 25px var(--accent-color);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                scale: 1;
+                opacity: 0.8;
+            }
+
+            50% {
+                scale: 1.1;
+                opacity: 1;
+            }
+
+            100% {
+                scale: 1;
+                opacity: 0.8;
+            }
+        }
+
+        #active-tasks {
+            display: flex;
+            gap: 8px;
+        }
+
+        .task-item {
+            padding: 6px 14px;
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 6px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: 0.2s;
+        }
+
+        .task-item.active {
+            border-color: var(--accent-color);
+            background: rgba(0, 255, 204, 0.15);
+            font-weight: bold;
+        }
+
+        /* --- Desktop Icons (Absolute for dragging) --- */
+        #desktop-icons {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            /* Allow clicks to pass to desktop if needed */
+        }
+
+        .icon {
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            cursor: move;
+            padding: 12px;
+            border-radius: 12px;
+            transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+            width: 90px;
+            pointer-events: auto;
+            user-select: none;
+        }
+
+        #clock {
+            position: absolute;
+            top: 20px;
+            right: 25px;
+            font-size: 1.1rem;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            cursor: pointer;
+            padding: 8px 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            z-index: 3500;
+            transition: all 0.2s;
+        }
+
+        #clock:hover {
+            background: var(--dim-accent);
+            border-color: var(--accent-color);
+        }
+
+        /* --- Intelligence Sidebar --- */
+        #intel-sidebar {
+            position: absolute;
+            right: -350px;
+            top: 0;
+            width: 320px;
+            height: 100vh;
+            background: rgba(10, 10, 10, 0.6);
+            backdrop-filter: blur(40px);
+            border-left: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 4500;
+            transition: right 0.4s cubic-bezier(0.19, 1, 0.22, 1);
+            display: flex;
+            flex-direction: column;
+            padding: 30px 20px;
+        }
+
+        #intel-sidebar.open {
+            right: 0;
+        }
+
+        .intel-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .intel-card h5 {
+            margin: 0 0 10px 0;
+            color: var(--accent-color);
+            letter-spacing: 1px;
+        }
+
+        /* --- Control Center --- */
+        #control-center {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 320px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(30px);
+            border: 1px solid var(--dim-accent);
+            border-radius: 16px;
+            display: none;
+            flex-direction: column;
+            padding: 20px;
+            z-index: 4000;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            animation: slideInRight 0.3s ease-out;
+        }
+
+        #control-center.open {
+            display: flex;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .cc-section {
+            margin-bottom: 20px;
+        }
+
+        .cc-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .cc-tile {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .cc-tile:hover {
+            background: var(--dim-accent);
+            border-color: var(--accent-color);
+        }
+
+        .cc-tile.active {
+            background: var(--accent-color);
+            color: #000;
+        }
+
+        .cc-slider-container {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 12px;
+        }
+
+        /* --- Omni Search --- */
+        #omni-search {
+            position: absolute;
+            top: 20%;
+            left: 50%;
+            transform: translate(-50%, -20%);
+            width: 600px;
+            background: rgba(10, 10, 10, 0.9);
+            backdrop-filter: blur(40px);
+            border: 1px solid var(--accent-color);
+            border-radius: 14px;
+            display: none;
+            flex-direction: column;
+            z-index: 5000;
+            box-shadow: 0 30px 100px rgba(0, 0, 0, 0.8), 0 0 20px var(--dim-accent);
+            overflow: hidden;
+            animation: omniIn 0.2s ease-out;
+        }
+
+        @keyframes omniIn {
+            from {
+                transform: translate(-50%, -15%) scale(0.95);
+                opacity: 0;
+            }
+
+            to {
+                transform: translate(-50%, -20%) scale(1);
+                opacity: 1;
+            }
+        }
+
+        #omni-search.open {
+            display: flex;
+        }
+
+        #omni-input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            padding: 20px 25px;
+            color: #fff;
+            font-size: 1.2rem;
+            outline: none;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        #omni-results {
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .omni-item {
+            padding: 12px 15px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .omni-item:hover,
+        .omni-item.selected {
+            background: var(--dim-accent);
+        }
+
+        /* --- Desktop Icons --- */
+        #desktop-icons {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, 110px);
+            padding: 30px;
+            gap: 25px;
+        }
+
+        .icon {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            padding: 12px;
+            border-radius: 12px;
+            transition: all 0.2s;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+        }
+
+        .icon:hover {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(5px);
+            transform: translateY(-3px);
+        }
+
+        .icon-img {
+            font-size: 40px;
+        }
+
+        .icon-label {
+            font-size: 0.8rem;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        .terminal-output {
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            color: var(--accent-color);
+            line-height: 1.5;
+        }
+
+        .input-line input {
+            background: transparent;
+            border: none;
+            color: #fff;
+            flex-grow: 1;
+            outline: none;
+            font-size: 0.95rem;
+        }
+
+        /* --- Wallpapers Panel --- */
+        .wp-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .wp-item {
+            width: 100%;
+            aspect-ratio: 16/9;
+            border-radius: 4px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            background-size: cover;
+        }
+
+        .wp-item:hover {
+            border-color: var(--accent-color);
+        }
+    </style>
+</head>
+
+<body>
+    <div id="desktop">
+        <div id="desktop-icons">
+            <div class="icon" id="icon-term" data-app="AITerm" style="top:30px; left:30px;"
+                onmousedown="dragIcon(event, this)">
+                <div class="icon-img">📟</div>
+                <div class="icon-label">Neural Shell</div>
+            </div>
+            <div class="icon" id="icon-sentinel" data-app="Sentinel" style="top:30px; left:140px;"
+                onmousedown="dragIcon(event, this)">
+                <div class="icon-img">🛡️</div>
+                <div class="icon-label">Sentinel Hub</div>
+            </div>
+            <div class="icon" id="icon-explorer" data-app="Explorer" style="top:160px; left:30px;"
+                onmousedown="dragIcon(event, this)">
+                <div class="icon-img">📂</div>
+                <div class="icon-label">NeuroExplorer</div>
+            </div>
+            <div class="icon" id="icon-settings" data-app="Settings" style="top:160px; left:140px;"
+                onmousedown="dragIcon(event, this)">
+                <div class="icon-img">⚙️</div>
+                <div class="icon-label">Personalization</div>
+            </div>
+            <!-- New Phase 2 Apps -->
+            <div class="icon" id="icon-calc" data-app="Calculator" style="top:290px; left:30px;"
+                onmousedown="dragIcon(event, this)">
+                <div class="icon-img">🧮</div>
+                <div class="icon-label">Calculator</div>
+            </div>
+            <div class="icon" id="icon-calendar" data-app="Calendar" style="top:290px; left:140px;"
+                onmousedown="dragIcon(event, this)">
+                <div class="icon-img">📅</div>
+                <div class="icon-label">Calendar</div>
+            </div>
+            <div class="icon" id="icon-editor" data-app="Editor" style="top:420px; left:30px;"
+                onmousedown="dragIcon(event, this)">
+                <div class="icon-img">📝</div>
+                <div class="icon-label">NeuroEditor</div>
+            </div>
+        </div>
+
+        <div id="desktop-widgets">
+            <div class="widget" id="weather-widget">
+                <div class="widget-icon">☀️</div>
+                <div class="widget-data">
+                    <div class="widget-val">24°C</div>
+                    <div class="widget-label">CLEAR SKIES</div>
+                </div>
+            </div>
+            <div class="widget" id="sys-widget">
+                <div class="widget-icon">📊</div>
+                <div class="widget-data">
+                    <div class="widget-val" id="cpu-widget-val">CPU: 12%</div>
+                    <div class="widget-label">NEURAL LOAD</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="start-menu">
+            <div class="menu-header">
+                <div class="user-pfp">👤</div>
+                <div>
+                    <div class="user-name">Sudeepa Wanigarathna</div>
+                    <div style="font-size: 0.75rem; color: var(--accent-color);">System Architect (Root)</div>
+                </div>
+            </div>
+            <div class="menu-apps">
+                <div class="menu-app-item" onclick="openApp('AITerm'); toggleStartMenu()">
+                    <span>📟</span> <span>Neural Shell</span>
+                </div>
+                <div class="menu-app-item" onclick="openApp('Sentinel'); toggleStartMenu()">
+                    <span>🛡️</span> <span>Sentinel Hub</span>
+                </div>
+                <div class="menu-app-item" onclick="openApp('Explorer'); toggleStartMenu()">
+                    <span>📂</span> <span>NeuroExplorer</span>
+                </div>
+                <div class="menu-app-item" onclick="openApp('Calculator'); toggleStartMenu()">
+                    <span>🧮</span> <span>Calculator</span>
+                </div>
+                <div class="menu-app-item" onclick="openApp('Calendar'); toggleStartMenu()">
+                    <span>📅</span> <span>Calendar</span>
+                </div>
+                <div class="menu-app-item" onclick="openApp('Editor'); toggleStartMenu()">
+                    <span>📝</span> <span>NeuroEditor</span>
+                </div>
+                <div class="menu-app-item" onclick="openApp('Forge'); toggleStartMenu()">
+                    <span>🔨</span> <span>Forge ADE</span>
+                </div>
+            </div>
+            <div class="menu-footer">
+                <div style="font-size: 0.8rem; opacity: 0.6;">Cerberus v1.0 Platinum</div>
+                <div class="power-controls">
+                    <div class="power-btn" title="Settings" onclick="openApp('Settings'); toggleStartMenu()">⚙️</div>
+                    <div class="power-btn" title="Restart" onclick="handlePower('RESTART')">🔄</div>
+                    <div class="power-btn" title="Shutdown" onclick="handlePower('SHUTDOWN')">⏻</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="taskbar">
+        <button id="start-trigger" onclick="toggleStartMenu()">CP-OS</button>
+        <div id="cc-trigger" title="Control Center" onclick="toggleControlCenter()">⚙️</div>
+        <div class="voice-btn" id="voice-trigger" title="Voice Control (Speak to Cerberus)" onclick="toggleVoice()">🎙️
+        </div>
+        <div id="active-tasks"></div>
+    </div>
+
+    <div id="clock">00:00:00</div>
+
+    <!-- Intelligence Sidebar -->
+    <div id="intel-sidebar">
+        <h3 style="margin-top:0; display:flex; align-items:center; gap:10px;">
+            <span>🧠</span> Intelligence Hub
+        </h3>
+        <div class="intel-card">
+            <h5>SYSTEM VITALITY</h5>
+            <div style="font-size:0.8rem; line-height:1.6;">
+                Status: <span style="color:var(--accent-color);">PEAK PERFORMANCE</span><br>
+                Uptime: <span id="uptime">0h 0m</span><br>
+                AI Reasoning: <span style="color:var(--accent-color);">ACTIVE</span>
+            </div>
+        </div>
+        <div class="intel-card">
+            <h5>PROACTIVE INSIGHTS</h5>
+            <div style="font-size:0.75rem; color:#aaa; font-style:italic;">
+                "Detected 3 potential optimizations in your recent code changes. Would you like me to apply them?"
+            </div>
+            <button
+                style="margin-top:15px; width:100%; padding:8px; background:var(--dim-accent); border:1px solid var(--accent-color); color:#fff; border-radius:6px; cursor:pointer;"
+                onclick="appendStatusMessage('AI optimization initiated...')">Analyze
+                Now</button>
+        </div>
+        <div class="intel-card">
+            <h5>NOTIFICATION HUB</h5>
+            <div id="notif-list"
+                style="font-size:0.75rem; display:flex; flex-direction:column; gap:10px; max-height:200px; overflow-y:auto;">
+                <div class="notif-item">
+                    <div style="font-weight:bold; color:var(--accent-color);">SYSTEM UPDATE</div>
+                    <div style="opacity:0.7;">V2.1 Platinum Core is now active and synchronized.</div>
+                </div>
+                <div class="notif-item">
+                    <div style="font-weight:bold; color:var(--accent-color);">AI SUGGESTION</div>
+                    <div style="opacity:0.7;">Workspace "Research" has been inactive. Hibernate?</div>
+                </div>
+            </div>
+        </div>
+        <div class="intel-card" style="margin-top:auto;">
+            <div style="text-align:center; font-size:0.7rem; opacity:0.5;">
+                Press <span style="color:var(--accent-color); font-weight:bold;">Alt+I</span> to toggle
+            </div>
+        </div>
+    </div>
+
+    <!-- Control Center UI -->
+    <div id="control-center">
+        <div class="cc-section">
+            <h4 style="margin-top:0; color: var(--accent-color);">System Control</h4>
+            <div class="cc-grid">
+                <div class="cc-tile active">
+                    <span>📡</span>
+                    <span style="font-size:0.7rem; font-weight:bold;">Network</span>
+                    <span style="font-size:0.6rem; opacity:0.8;">Secure Connection</span>
+                </div>
+                <div class="cc-tile" id="cc-voice-toggle" onclick="toggleConversationalMode()">
+                    <span>💬</span>
+                    <span style="font-size:0.7rem; font-weight:bold;">Voice Talk</span>
+                    <span id="voice-mode-status" style="font-size:0.6rem; opacity:0.8;">Manual Trigger</span>
+                </div>
+                <div class="cc-tile" onclick="openApp('Settings'); toggleControlCenter()">
+                    <span>🎨</span>
+                    <span style="font-size:0.7rem; font-weight:bold;">Display</span>
+                    <span style="font-size:0.6rem; opacity:0.8;">Adaptive Mode</span>
+                </div>
+                <div class="cc-tile" onclick="handlePower('RESTART')">
+                    <span>🔄</span>
+                    <span style="font-size:0.7rem; font-weight:bold;">Performance</span>
+                    <span style="font-size:0.6rem; opacity:0.8;">High Performance</span>
+                </div>
+            </div>
+        </div>
+        <div class="cc-section">
+            <div class="cc-slider-container">
+                <div style="display:flex; justify-content:space-between; margin-bottom:8px; font-size:0.7rem;">
+                    <span>Intelligence Depth</span>
+                    <span>High</span>
+                </div>
+                <input type="range" style="width:100%; accent-color: var(--accent-color);">
+            </div>
+        </div>
+        <div style="font-size: 0.7rem; opacity: 0.5; text-align: center;">Cerberus Omni-Core v2.1 Platinum</div>
+    </div>
+
+    <!-- Omni Search UI -->
+    <div id="omni-search">
+        <input type="text" id="omni-input" placeholder="Search files, apps, or ask Cerberus..." autocomplete="off">
+        <div id="omni-results">
+            <!-- Results will be injected here -->
+        </div>
+    </div>
+
+    <script src="omni_search.js"></script>
+    <script>
+        const desktop = document.getElementById('desktop');
+        const activeTasks = document.getElementById('active-tasks');
+        const clock = document.getElementById('clock');
+        const startMenu = document.getElementById('start-menu');
+        let windowCount = 0;
+
+        // --- Voice & Speech ---
+        let recognition;
+        let isListening = false;
+        let isConversational = false;
+        const synth = window.speechSynthesis;
+
+        function toggleConversationalMode() {
+            isConversational = !isConversational;
+            const btn = document.getElementById('cc-voice-toggle');
+            const status = document.getElementById('voice-mode-status');
+            btn.classList.toggle('active');
+            status.innerText = isConversational ? 'Continuous Talk' : 'Manual Trigger';
+            if (isConversational && !isListening) recognition.start();
+        }
+
+        function speak(text) {
+            if (synth.speaking) synth.cancel();
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.pitch = 0.9;
+            utter.rate = 1.0;
+            // Find a cool robotic/premium voice if available
+            const voices = synth.getVoices();
+            utter.voice = voices.find(v => v.name.includes('Google') || v.name.includes('Male')) || voices[0];
+            synth.speak(utter);
+
+            // Mirror to terminal
+            logVoiceToTerminal(text);
+        }
+
+        function logVoiceToTerminal(text) {
+            const activeTerm = document.querySelector('.window.active[id*="AITerm"]');
+            if (activeTerm) {
+                const out = document.getElementById(`${activeTerm.id}-out`);
+                if (out) {
+                    out.innerHTML += `<div style="color:var(--accent-color); font-style: italic; border-left: 2px solid var(--accent-color); padding-left: 10px; margin-top: 10px;">[Cerberus Voice] ${text}</div>`;
+                    out.scrollTop = out.scrollHeight;
+                }
+            }
+        }
+
+        if ('webkitSpeechRecognition' in window) {
+            recognition = new webkitSpeechRecognition();
+            recognition.continuous = false;
+            recognition.lang = 'en-US';
+            recognition.onstart = () => { isListening = true; document.getElementById('voice-trigger').classList.add('listening'); };
+            recognition.onresult = (e) => {
+                const transcript = e.results[0][0].transcript;
+                executeGlobal(transcript);
+            };
+            recognition.onend = () => {
+                isListening = false;
+                document.getElementById('voice-trigger').classList.remove('listening');
+                if (isConversational) {
+                    setTimeout(() => { if (!isListening && !synth.speaking) recognition.start(); }, 1000);
+                }
+            };
+        }
+
+        function toggleVoice() { if (isListening) recognition.stop(); else recognition.start(); }
+
+        async function executeGlobal(cmd) {
+            // Mirror command to UI
+            const activeTerm = document.querySelector('.window.active[id*="AITerm"]');
+            let id;
+            if (activeTerm) {
+                id = activeTerm.id;
+            } else {
+                openApp('AITerm');
+                await new Promise(r => setTimeout(r, 500));
+                id = document.querySelector('.window.active').id;
+            }
+
+            const input = document.getElementById(`${id}-in`);
+            const out = document.getElementById(`${id}-out`);
+            input.value = cmd;
+            out.innerHTML += `<div style="color:#888; margin-top:10px;">[Voice Input] > ${cmd}</div>`;
+
+            handleTermInput({ key: 'Enter' }, id);
+        }
+
+        // --- DE Logic ---
+        const omniSearch = document.getElementById('omni-search');
+        const controlCenter = document.getElementById('control-center');
+        const intelSidebar = document.getElementById('intel-sidebar');
+
+        function toggleStartMenu() { startMenu.classList.toggle('open'); }
+        function toggleControlCenter() { controlCenter.classList.toggle('open'); }
+        function toggleIntelSidebar() { intelSidebar.classList.toggle('open'); }
+        function toggleOmniSearch() {
+            const isOpen = omniSearch.classList.toggle('open');
+            if (isOpen) {
+                document.getElementById('omni-input').focus();
+                desktop.classList.add('blur');
+            } else {
+                desktop.classList.remove('blur');
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.altKey && e.code === 'Space') {
+                e.preventDefault();
+                toggleOmniSearch();
+            }
+            if (e.altKey && e.key === 'i') {
+                e.preventDefault();
+                toggleIntelSidebar();
+            }
+            if (e.key === 'Escape') {
+                omniSearch.classList.remove('open');
+                controlCenter.classList.remove('open');
+                intelSidebar.classList.remove('open');
+                startMenu.classList.remove('open');
+                desktop.classList.remove('blur');
+            }
+        });
+
+        // --- Draggable Icons ---
+        let draggedIcon = null;
+        let iconOffset = { x: 0, y: 0 };
+        let iconLastX = 0, iconLastY = 0;
+
+        function dragIcon(e, el) {
+            draggedIcon = el;
+            const rect = el.getBoundingClientRect();
+            iconOffset.x = e.clientX - rect.left;
+            iconOffset.y = e.clientY - rect.top;
+            iconLastX = e.clientX;
+            iconLastY = e.clientY;
+
+            el.style.transition = 'none';
+            el.style.zIndex = 1000;
+
+            document.onmousemove = (e) => {
+                if (!draggedIcon) return;
+                const x = e.clientX - iconOffset.x;
+                const y = e.clientY - iconOffset.y;
+                draggedIcon.style.left = x + 'px';
+                draggedIcon.style.top = y + 'px';
+            };
+
+            document.onmouseup = () => {
+                if (draggedIcon) {
+                    draggedIcon.style.transition = 'all 0.2s';
+                    draggedIcon.style.zIndex = '';
+                    localStorage.setItem(`pos-${draggedIcon.id}`, JSON.stringify({
+                        left: draggedIcon.style.left,
+                        top: draggedIcon.style.top
+                    }));
+
+                    // Simple double-click detection
+                    const now = Date.now();
+                    if (draggedIcon.lastClick && now - draggedIcon.lastClick < 300) {
+                        const dist = Math.hypot(e.clientX - iconLastX, e.clientY - iconLastY);
+                        if (dist < 5) openApp(draggedIcon.getAttribute('data-app'));
+                    }
+                    draggedIcon.lastClick = now;
+                }
+                draggedIcon = null;
+                document.onmousemove = null;
+                document.onmouseup = null;
+            };
+        }
+
+        // Restore positions
+        window.addEventListener('load', () => {
+            document.querySelectorAll('.icon').forEach(icon => {
+                const saved = localStorage.getItem(`pos-${icon.id}`);
+                if (saved) {
+                    const pos = JSON.parse(saved);
+                    icon.style.left = pos.left;
+                    icon.style.top = pos.top;
+                }
+            });
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!startMenu.contains(e.target) && e.target.id !== 'start-trigger') startMenu.classList.remove('open');
+            if (!controlCenter.contains(e.target) && e.target.id !== 'clock') controlCenter.classList.remove('open');
+            if (!omniSearch.contains(e.target) && !e.altKey) {
+                omniSearch.classList.remove('open');
+                desktop.classList.remove('blur');
+            }
+            if (intelSidebar.classList.contains('open') && !intelSidebar.contains(e.target) && e.clientX < window.innerWidth - 320) {
+                intelSidebar.classList.remove('open');
+            }
+        });
+
+        async function handlePower(type) {
+            toggleStartMenu();
+            const res = await fetch('/api/command', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ command: type }) });
+            const data = await res.json();
+            speak(data.message);
+            appendStatusMessage(data.message);
+        }
+
+        function appendStatusMessage(msg) {
+            const notification = document.createElement('div');
+            notification.style = "position:absolute; top:20px; left:50%; transform:translateX(-50%); background:var(--glass-bg); padding:15px; border:1px solid var(--accent-color); border-radius:8px; z-index:5000; animation: fadeIn 0.5s;";
+            notification.innerText = msg;
+            desktop.appendChild(notification);
+            setTimeout(() => notification.remove(), 4000);
+        }
+
+        function openApp(appName) {
+            const winId = `win-${appName}-${++windowCount}`;
+            const win = document.createElement('div');
+            win.id = winId;
+            win.className = 'window active';
+            win.style.width = '700px';
+            win.style.height = '450px';
+            win.style.top = `${100 + (windowCount * 20)}px`;
+            win.style.left = `${150 + (windowCount * 20)}px`;
+
+            win.innerHTML = `
+                <div class="window-header">
+                    <div class="window-title">${appName.toUpperCase()}</div>
+                    <div class="window-controls">
+                        <div class="btn-ctrl btn-min" onclick="minimizeWin('${winId}')"></div>
+                        <div class="btn-ctrl btn-max"></div>
+                        <div class="btn-ctrl btn-close" onclick="closeWin('${winId}')"></div>
+                    </div>
+                </div>
+                <div class="window-content" id="${winId}-content">Loading...</div>
+            `;
+            desktop.appendChild(win);
+            makeDraggable(win);
+            addTaskItem(winId, appName);
+            focusWin(winId);
+            loadApp(winId, appName);
+        }
+
+        let snapGhost = null;
+
+        function makeDraggable(el) {
+            const header = el.querySelector('.window-header');
+            let p1 = 0, p2 = 0, p3 = 0, p4 = 0;
+
+            if (!snapGhost) {
+                snapGhost = document.createElement('div');
+                snapGhost.className = 'snap-ghost';
+                desktop.appendChild(snapGhost);
+            }
+
+            header.onmousedown = (e) => {
+                focusWin(el.id);
+                if (e.target.closest('.btn-ctrl')) return;
+
+                e.preventDefault();
+                p3 = e.clientX; p4 = e.clientY;
+                el.style.transition = 'none';
+
+                document.onmouseup = () => {
+                    document.onmouseup = null;
+                    document.onmousemove = null;
+                    el.style.transition = 'all 0.3s cubic-bezier(0.19, 1, 0.22, 1)';
+
+                    if (snapGhost.style.display === 'block') {
+                        el.style.top = snapGhost.style.top;
+                        el.style.left = snapGhost.style.left;
+                        el.style.width = snapGhost.style.width;
+                        el.style.height = snapGhost.style.height;
+                        snapGhost.style.display = 'none';
+                    }
+                };
+
+                document.onmousemove = (e) => {
+                    p1 = p3 - e.clientX; p2 = p4 - e.clientY; p3 = e.clientX; p4 = e.clientY;
+                    el.style.top = (el.offsetTop - p2) + "px";
+                    el.style.left = (el.offsetLeft - p1) + "px";
+
+                    // Snapping Logic
+                    if (e.clientY < 10) {
+                        showSnap(0, 0, '100%', 'calc(100% - var(--taskbar-height))');
+                    } else if (e.clientX < 10) {
+                        showSnap(0, 0, '50%', 'calc(100% - var(--taskbar-height))');
+                    } else if (e.clientX > window.innerWidth - 10) {
+                        showSnap(0, '50%', '50%', 'calc(100% - var(--taskbar-height))');
+                    } else {
+                        snapGhost.style.display = 'none';
+                    }
+                };
+            };
+        }
+
+        function showSnap(top, left, width, height) {
+            snapGhost.style.top = top;
+            snapGhost.style.left = left;
+            snapGhost.style.width = width;
+            snapGhost.style.height = height;
+            snapGhost.style.display = 'block';
+        }
+
+        function focusWin(id) {
+            document.querySelectorAll('.window').forEach(w => w.classList.remove('active'));
+            document.querySelectorAll('.task-item').forEach(t => t.classList.remove('active'));
+            const win = document.getElementById(id);
+            if (win) win.classList.add('active');
+            const task = document.querySelector(`[data-win-id="${id}"]`);
+            if (task) task.classList.add('active');
+        }
+
+        function addTaskItem(id, name) {
+            const item = document.createElement('div');
+            item.className = 'task-item active';
+            item.innerText = name;
+            item.dataset.winId = id;
+            item.onclick = () => { const win = document.getElementById(id); if (win.style.display === 'none') win.style.display = 'flex'; focusWin(id); };
+            activeTasks.appendChild(item);
+        }
+
+        function closeWin(id) { document.getElementById(id).remove(); document.querySelector(`[data-win-id="${id}"]`).remove(); }
+        function minimizeWin(id) { document.getElementById(id).style.display = 'none'; document.querySelector(`[data-win-id="${id}"]`).classList.remove('active'); }
+
+        async function loadApp(id, app) {
+            const c = document.getElementById(`${id}-content`);
+            if (app === 'AITerm') {
+                c.innerHTML = `<div class="terminal-output" id="${id}-out">Ready for command...</div><div class="input-line"><span>></span><input type="text" id="${id}-in" onkeypress="handleTermInput(event, '${id}')" autocomplete="off"></div>`;
+                document.getElementById(`${id}-in`).focus();
+            } else if (app === 'Explorer') {
+                c.innerHTML = "Indexing...";
+                const res = await fetch('/api/command', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ command: 'open project' }) });
+                const data = await res.json();
+                c.innerHTML = `<div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:15px;">` + data.files.map(f => `<div style="text-align:center; padding:10px; border-radius:8px; background:rgba(255,255,255,0.05);"><div>📄</div><div style="font-size:0.75rem;">${f.path.split('/').pop()}</div></div>`).join('') + `</div>`;
+            } else if (app === 'Settings') {
+                c.innerHTML = `<h3>Personalization</h3>
+                    <p style="font-size:0.8rem; color:#888;">Select a theme to synchronize your neuro-environment.</p>
+                    <div class="wp-grid">
+                    <div class="wp-item" style="background-image:url('https://images.unsplash.com/photo-1614850523296-d8c1af93d400?w=400')" onclick="setWP('https://images.unsplash.com/photo-1614850523296-d8c1af93d400?w=1920')"></div>
+                    <div class="wp-item" style="background-image:url('https://images.unsplash.com/photo-1620641788421-7a1c342ea42e?w=400')" onclick="setWP('https://images.unsplash.com/photo-1620641788421-7a1c342ea42e?w=1920')"></div>
+                    <div class="wp-item" style="background-image:url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=400')" onclick="setWP('https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=1920')"></div>
+                    <div class="wp-item" style="background-image:url('https://images.unsplash.com/photo-1464802686167-b939a67e06a1?w=400')" onclick="setWP('https://images.unsplash.com/photo-1464802686167-b939a67e06a1?w=1920')"></div>
+                    <div class="wp-item" style="background-image:url('https://images.unsplash.com/photo-1541746972996-4e0b0f43e01a?w=400')" onclick="setWP('https://images.unsplash.com/photo-1541746972996-4e0b0f43e01a?w=1920')"></div>
+                    <div class="wp-item" style="background-image:url('https://images.unsplash.com/photo-1506318137071-a8e063b4bcc0?w=400')" onclick="setWP('https://images.unsplash.com/photo-1506318137071-a8e063b4bcc0?w=1920')"></div>
+                    <div class="wp-item" style="background-image:url('https://images.unsplash.com/photo-1518770660439-4636190af475?w=400')" onclick="setWP('https://images.unsplash.com/photo-1518770660439-4636190af475?w=1920')"></div>
+                    <div class="wp-item" style="background-image:url('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=400')" onclick="setWP('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=1920')"></div>
+                </div>`;
+            } else if (app === 'Calculator') {
+                c.innerHTML = `<iframe src="apps/calculator.html" style="width:100%; height:100%; border:none; border-radius:12px;"></iframe>`;
+            } else if (app === 'Calendar') {
+                c.innerHTML = `<iframe src="apps/calendar.html" style="width:100%; height:100%; border:none; border-radius:12px;"></iframe>`;
+            } else if (app === 'Editor') {
+                c.innerHTML = `<iframe src="apps/editor.html" style="width:100%; height:100%; border:none; border-radius:12px;"></iframe>`;
+            } else if (app === 'Sentinel') {
+                c.innerHTML = `<div style="display:flex; flex-direction:column; gap:20px;">
+                    <div style="background:var(--dim-accent); padding:20px; border-radius:12px;"><h3>System Load</h3><p id="${id}-cpu">CPU: 0%</p></div>
+                    <div style="background:var(--dim-accent); padding:20px; border-radius:12px;"><h3>Security Pulse</h3><p>Status: ELITE</p></div>
+                </div>`;
+                setInterval(async () => { const r = await fetch('/api/status'); const d = await r.json(); document.getElementById(`${id}-cpu`).innerText = `CPU: ${d.cpu_load}%`; }, 2000);
+            }
+        }
+
+        function setWP(url) { document.body.style.backgroundImage = `url('${url}')`; }
+
+        async function handleTermInput(e, id) {
+            if (e.key === 'Enter') {
+                const i = document.getElementById(`${id}-in`), o = document.getElementById(`${id}-out`), cmd = i.value;
+                i.value = ''; o.innerHTML += `<div style="color:#888;">> ${cmd}</div>`;
+                const res = await fetch('/api/command', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ command: cmd }) });
+                const data = await res.json();
+                o.innerHTML += `<div style="color:var(--accent-color);">${JSON.stringify(data, null, 2)}</div>`;
+                if (data.message) speak(data.message);
+                o.scrollTop = o.scrollHeight;
+            }
+        }
+
+        setInterval(() => clock.innerText = new Date().toLocaleTimeString(), 1000);
+
+        let startTime = Date.now();
+        setInterval(async () => {
+            const diff = Math.floor((Date.now() - startTime) / 1000);
+            const m = Math.floor(diff / 60);
+            const s = diff % 60;
+            const uptimeDisplay = document.getElementById('uptime');
+            if (uptimeDisplay) uptimeDisplay.innerText = `${m}m ${s}s`;
+
+            // Update CPU Widget
+            const r = await fetch('/api/status');
+            if (r.ok) {
+                const d = await r.json();
+                const cpuWidget = document.getElementById('cpu-widget-val');
+                if (cpuWidget) cpuWidget.innerText = `CPU: ${d.cpu_load}%`;
+            }
+        }, 2000);
+
+        speak("Vocal synthesis and neural desktop environment synchronized. Phase 2 evolution complete.");
+    </script>
+</body>
+
+</html>
