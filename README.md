@@ -4,6 +4,8 @@
 **Version**: 1.0.0-Sigma  
 **Status**: SYSTEM ACTIVE | OPTIMIZED
 
+<img width="1920" height="1045" alt="os" src="https://github.com/user-attachments/assets/2cbfedb3-bb9e-4959-bd80-428a56920ec3" />
+
 Cerberus Penthouse is an advanced **AI-Native Web Operating System** designed to bridge the gap between human intent and machine execution via a high-fidelity, neuro-synchronized interface.
 
 ---
